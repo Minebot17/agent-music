@@ -1,0 +1,73 @@
+[
+  {"_": "First Light - a 45-second orchestral cue on the VSCO-2 CE library (CC0): string sections with keyswitched spiccato, horn, trumpet, trombone, flute, oboe, harp, timpani, one hall. D major, 72 bpm."},
+  {"tool": "music_project", "args": {"action": "create", "name": "first_light", "bpm": 72, "time_signature": "4/4", "tempo_map": [[1, 72], [9, 72], [10.5, 60]]}},
+  {"tool": "music_mixer", "args": {"action": "add_bus", "name": "hall", "fx": [{"kind": "reverb", "preset": "hall", "mix": 1, "decay": 2.8, "predelay": 0.02, "lowcut": 180}], "volume": -5}},
+  {"tool": "music_mixer", "args": {"action": "add_bus", "name": "strings", "volume": 0}},
+  {"tool": "music_mixer", "args": {"action": "add_bus", "name": "winds", "volume": 0}},
+
+  {"_": "strings: the -KS patches hold sustain (default) and spiccato; notes flagged * play spiccato"},
+  {"tool": "music_channel", "args": {"action": "add", "name": "vln", "instrument": "sfz", "sample": "VSCO2CE/ViolinEns-KS.sfz", "params": {"mute_keyswitch": 38}, "pan": -0.35, "volume": -3, "output": "strings", "sends": {"hall": -9}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "vla", "instrument": "sfz", "sample": "VSCO2CE/ViolaEns-KS.sfz", "params": {"mute_keyswitch": 38}, "pan": 0.15, "volume": -7, "output": "strings", "sends": {"hall": -9}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "vc", "instrument": "sfz", "sample": "VSCO2CE/CelloEns-KS.sfz", "params": {"mute_keyswitch": 86}, "pan": 0.35, "volume": -9, "output": "strings", "sends": {"hall": -10}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "cb", "instrument": "sfz", "sample": "VSCO2CE/ContrabassSusVB.sfz", "params": {"gain": 6}, "pan": 0.45, "volume": -3, "output": "strings", "sends": {"hall": -14}}},
+
+  {"tool": "music_channel", "args": {"action": "add", "name": "horn", "instrument": "sfz", "sample": "VSCO2CE/FHornSus.sfz", "pan": -0.2, "volume": -4, "output": "winds", "sends": {"hall": -6}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "tpt", "instrument": "sfz", "sample": "VSCO2CE/TrumpetSus.sfz", "pan": 0.2, "volume": -15, "output": "winds", "sends": {"hall": -7}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "tbn", "instrument": "sfz", "sample": "VSCO2CE/TromboneSus.sfz", "params": {"gain": 8}, "pan": 0.3, "volume": -4, "output": "winds", "sends": {"hall": -7}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "flute", "instrument": "sfz", "sample": "VSCO2CE/FluteSusVib.sfz", "pan": -0.1, "volume": -9, "output": "winds", "sends": {"hall": -8}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "oboe", "instrument": "sfz", "sample": "VSCO2CE/OboeSusVib.sfz", "params": {"gain": 12}, "pan": 0.1, "volume": -2, "output": "winds", "sends": {"hall": -8}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "harp", "instrument": "sfz", "sample": "VSCO2CE/Harp.sfz", "params": {"gain": 4}, "pan": -0.45, "volume": -3, "sends": {"hall": -8}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "timp", "instrument": "sfz", "sample": "VSCO2CE/Timpani.sfz", "params": {"gain": 2}, "pan": 0.1, "volume": -4, "sends": {"hall": -8}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "roll", "instrument": "sfz", "sample": "VSCO2CE/TimpaniRolls.sfz", "params": {"gain": 10}, "pan": 0.1, "volume": -3, "sends": {"hall": -8}}},
+
+  {"_": "A (bars 1-4): harp and low strings, the oboe states the theme. D - Bm - G - A"},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "A", "bars": 4, "tracks": {
+    "harp": "[D3 A3 D4 F#4]/1@70 | [B2 F#3 B3 D4]/1 | [G2 D3 G3 B3]/1 | [A2 E3 A3 C#4]/1",
+    "vc": "D3/1@60< | B2/1 | G2/1 | A2/2 A2/2<",
+    "cb": "D2/1@55 | B1/1 | G1/1 | A1/1",
+    "vla": "[F#3 A3]/1@50< | [F#3 B3]/1 | [G3 B3]/1 | [E3 A3]/1<",
+    "oboe": "r/2 F#4/4@80 A4 | D5/2.&25 C#5/8 B4 | A4/4 B4 D5 B4 | A4/2.>&25 r/4"
+  }}},
+  {"tool": "music_pattern", "args": {"action": "transform", "name": "A", "channel": "harp", "arp": {"mode": "updown", "rate": "1/8", "octaves": 1, "gate": 1.6}}},
+
+  {"_": "B (bars 5-8): tutti. Violins and flute carry the theme an octave up, violas play a spiccato ostinato, brass holds the harmony. D - Bm - Em - A7"},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "B", "bars": 4, "tracks": {
+    "vln": "F#5/4.@105^-1 A5/8 D6/2&20 | D6/4. C#6/8 B5/2&20 | G5/4 A5 B5 D6 | C#6/2.&20< E6/4!",
+    "flute": "F#5/4.@95 A5/8 D6/2 | D6/4. C#6/8 B5/2 | G5/4 A5 B5 D6 | C#6/2. E6/4",
+    "vla": "(D4/8*@95 F#4* A4* F#4*)x2 | (D4/8* F#4* B4* F#4*)x2 | (E4/8* G4* B4* G4*)x2 | (E4/8* G4* A4* C#5*)x2",
+    "vc": "D3/2@95 A3/2 | B2/2 F#3/2 | E3/2 B3/2 | A2/2 E3/4 G3/4<",
+    "cb": "D2/1@90 | B1/1 | E2/1 | A1/1",
+    "horn": "[F#3 A3]/1@85< | [F#3 B3]/1 | [G3 B3]/1 | [G3 C#4]/1<",
+    "tbn": "D3/1@85 | B2/1 | E3/1 | A2/1<",
+    "tpt": "r/1 | r/1 | r/2 B4/2@80< | [E4 A4]/2.@95 [G4 C#5]/4!",
+    "harp": "[D3 A3 D4 F#4 A4]/1@85 | [B2 F#3 B3 D4 F#4]/1 | [E3 B3 E4 G4 B4]/1 | [A2 E3 A3 C#4 G4]/1",
+    "timp": "D3/1@100 | r/1 | r/1 | A2/4@70 A2@85 A2@100 A2@115!"
+  }}},
+  {"tool": "music_pattern", "args": {"action": "transform", "name": "B", "channel": "harp", "strum": 0.045}},
+
+  {"_": "End (bars 9-11): the last chord, swelling and dying away as the tempo slows"},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "End", "bars": 3, "tracks": {
+    "vln": "[F#5 D6]/1@110 ~/1 ~/2> r/2",
+    "flute": "D6/1@90 ~/1> r/1",
+    "vla": "[A3 F#4]/1@90 ~/1 ~/2> r/2",
+    "vc": "[D3 A3]/1@95 ~/1 ~/2> r/2",
+    "cb": "D2/1@95 ~/1 ~/2> r/2",
+    "horn": "[D3 A3]/1@90 ~/1> r/1",
+    "tbn": "D3/1@90 ~/1> r/1",
+    "tpt": "[F#4 D5]/1@95 ~/2> r/2 r/1",
+    "harp": "[D2 A2 D3 F#3 A3 D4 F#4 A4 D5]/1@100 r/1 r/1",
+    "timp": "D3/1@120! r/1 r/1",
+    "roll": "r/1 D3/1@70> r/1"
+  }}},
+  {"tool": "music_pattern", "args": {"action": "transform", "name": "End", "channel": "harp", "strum": 0.06}},
+
+  {"tool": "music_pattern", "args": {"action": "set", "name": "swell", "bars": 1, "tracks": {"roll": "A2/1@80<"}}},
+  {"tool": "music_song", "args": {"action": "set", "sequence": ["A", "B", "End"]}},
+  {"tool": "music_song", "args": {"action": "add", "pattern": "swell", "bar": 4}},
+
+  {"tool": "music_mixer", "args": {"action": "add_fx", "strip": "master", "fx": [{"kind": "eq", "hp": 30}, {"kind": "limiter", "gain": 0, "ceiling": -1}]}},
+  {"tool": "music_song", "args": {"action": "view"}},
+  {"tool": "music_analyze", "args": {"tail": 8}},
+  {"tool": "music_project", "args": {"action": "save", "path": "out/first_light.amusic"}},
+  {"tool": "music_render", "args": {"path": "out/first_light.wav", "mp3": true, "image": "out/first_light.png", "tail": 8}}
+]

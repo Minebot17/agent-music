@@ -1,0 +1,7 @@
+[
+  {"_": "Lists the sound libraries the engine can find: every installed .sfz, the SoundFont bank (a search for 'piano' proves it loads) and the impulse responses for the convolver. Run it from the repository root: agent-music run examples/list_sounds.json"},
+  {"tool": "music_project", "args": {"action": "create", "name": "list_sounds"}},
+  {"tool": "music_channel", "args": {"action": "catalog", "instrument": "sfz"}},
+  {"tool": "music_channel", "args": {"action": "catalog", "instrument": "soundfont", "search": "piano"}},
+  {"tool": "music_mixer", "args": {"action": "catalog", "fx": "convolver"}}
+]

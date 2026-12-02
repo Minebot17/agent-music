@@ -1,0 +1,74 @@
+name: Release
+
+# Push a tag such as v0.1.0 to build archives for every platform and publish them as a GitHub release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest,   target: x86_64-pc-windows-msvc,    exe: agent-music.exe }
+          - { os: ubuntu-latest,    target: x86_64-unknown-linux-gnu,  exe: agent-music }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, exe: agent-music }
+          - { os: macos-latest,     target: aarch64-apple-darwin,      exe: agent-music }
+          - { os: macos-latest,     target: x86_64-apple-darwin,       exe: agent-music }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package
+        run: |
+          name="agent-music-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p "$name/sounds" "$name/.claude/skills"
+          cp "target/${{ matrix.target }}/release/${{ matrix.exe }}" "$name/"
+          cp README.md README.ru.md LICENSE CONTRIBUTING.md "$name/"
+          cp -r docs examples scripts "$name/"
+          cp sounds/*.md "$name/sounds/"
+          cp -r .claude/skills/agent-music "$name/.claude/skills/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            7z a "$name.zip" "$name" > /dev/null
+            echo "ASSET=$name.zip" >> "$GITHUB_ENV"
+          else
+            tar -czf "$name.tar.gz" "$name"
+            echo "ASSET=$name.tar.gz" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ env.ASSET }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

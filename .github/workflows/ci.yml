@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Unit tests
+        run: cargo test --release --locked
+
+      - name: Render the quickstart example (CLI)
+        run: |
+          target/release/agent-music run examples/quickstart.json > run.log
+          tail -c 1500 run.log
+          test -s out/quickstart.wav
+          test -s out/quickstart.png
+          test -s out/quickstart.amusic
+
+      - name: Render the synthesized examples over MCP stdio
+        run: |
+          PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
+          $PY scripts/mcp_client.py --list
+          $PY scripts/mcp_client.py examples/neon_tide.json --batch > neon.log
+          $PY scripts/mcp_client.py examples/rise_again_synth.json --batch > synth.log
+          test -s out/neon_tide.wav
+          test -s out/rise_again.wav
+
+      - name: Render a saved project
+        run: |
+          target/release/agent-music render out/quickstart.amusic out/rerender.wav
+          test -s out/rerender.wav
+
+      - name: Check the fetch_sounds scripts
+        run: |
+          bash -n scripts/fetch_sounds.sh
+          scripts/fetch_sounds.sh --list
+          SOUNDS_DIR="$RUNNER_TEMP/sounds" scripts/fetch_sounds.sh --dry-run all > /dev/null
+
+      - name: Check fetch_sounds.ps1
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:SOUNDS_DIR = Join-Path $env:RUNNER_TEMP 'sounds'
+          ./scripts/fetch_sounds.ps1 -List
+          ./scripts/fetch_sounds.ps1 all -DryRun | Out-Null

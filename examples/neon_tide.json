@@ -1,0 +1,104 @@
+[
+  {"_": "Neon Tide - 40 s of synthwave built only from sounds made inside the project: a designed drum kit, riser and impact (music_sample), FM electric piano and bass, a wavetable pad, a granular shimmer over a bounced chord, sidechain pumping, a reverb throw, a bar of 2/4 before the drop."},
+  {"tool": "music_project", "args": {"action": "create", "name": "neon_tide", "bpm": 104, "time_signature": "4/4"}},
+
+  {"_": "---- sound design"},
+  {"tool": "music_sample", "args": {"action": "design", "name": "kick", "recipe": {"length": 0.5, "drive": 0.35, "layers": [
+    {"wave": "sine", "freq": 50, "pitch_from": 210, "pitch_time": 0.07, "decay": 0.42},
+    {"wave": "noise", "filter": "hp", "cutoff": 3500, "decay": 0.012, "level": 0.2}]}}},
+  {"tool": "music_sample", "args": {"action": "design", "name": "snare", "recipe": {"length": 0.5, "layers": [
+    {"wave": "triangle", "freq": 190, "pitch_from": 340, "pitch_time": 0.03, "decay": 0.13, "level": 0.8},
+    {"wave": "noise", "filter": "bp", "cutoff": 2400, "resonance": 0.15, "decay": 0.24, "level": 0.9},
+    {"wave": "noise", "filter": "hp", "cutoff": 6000, "decay": 0.3, "level": 0.25}],
+    "fx": [{"kind": "reverb", "preset": "plate", "mix": 0.22, "decay": 0.9}]}}},
+  {"tool": "music_sample", "args": {"action": "design", "name": "clap", "recipe": {"length": 0.4, "layers": [
+    {"wave": "noise", "filter": "bp", "cutoff": 1500, "resonance": 0.3, "decay": 0.03},
+    {"wave": "noise", "filter": "bp", "cutoff": 1500, "resonance": 0.3, "delay": 0.012, "decay": 0.03},
+    {"wave": "noise", "filter": "bp", "cutoff": 1700, "resonance": 0.3, "delay": 0.025, "decay": 0.16}],
+    "fx": [{"kind": "reverb", "preset": "room", "mix": 0.3}]}}},
+  {"tool": "music_sample", "args": {"action": "design", "name": "hat", "recipe": {"length": 0.1, "layers": [
+    {"wave": "noise", "filter": "hp", "cutoff": 8500, "decay": 0.05},
+    {"wave": "square", "freq": 5400, "fm_ratio": 1.47, "fm_amount": 3, "decay": 0.035, "level": 0.25}]}}},
+  {"tool": "music_sample", "args": {"action": "design", "name": "openhat", "recipe": {"length": 0.45, "layers": [
+    {"wave": "noise", "filter": "hp", "cutoff": 7500, "decay": 0.38},
+    {"wave": "square", "freq": 5400, "fm_ratio": 1.47, "fm_amount": 3, "decay": 0.3, "level": 0.25}]}}},
+  {"tool": "music_sample", "args": {"action": "design", "name": "riser", "recipe": {"length": 4.6, "layers": [
+    {"wave": "noise", "filter": "bp", "cutoff": 300, "cutoff_to": 9000, "resonance": 0.55, "attack": 4.3, "level": 0.8},
+    {"wave": "saw", "freq": "A2", "pitch_to": "A4", "voices": 5, "detune": 30, "attack": 4.4, "level": 0.35}],
+    "fx": [{"kind": "reverb", "mix": 0.25}], "fade_out": 0.02}}},
+  {"tool": "music_sample", "args": {"action": "design", "name": "impact", "recipe": {"length": 3.5, "drive": 0.4, "layers": [
+    {"wave": "sine", "freq": 40, "pitch_from": 130, "pitch_time": 0.2, "decay": 2.6},
+    {"wave": "pink", "filter": "lp", "cutoff": 6000, "cutoff_to": 200, "sweep_time": 1.6, "decay": 2.2, "level": 0.7}],
+    "fx": [{"kind": "reverb", "preset": "hall", "mix": 0.4}]}}},
+
+  {"_": "---- mixer: drums and music on their own buses, one reverb"},
+  {"tool": "music_mixer", "args": {"action": "add_bus", "name": "verb", "fx": [{"kind": "reverb", "preset": "hall", "mix": 1, "decay": 2.6, "lowcut": 250}], "volume": -4}},
+  {"tool": "music_mixer", "args": {"action": "add_bus", "name": "drumbus", "fx": [{"kind": "transient", "preset": "punch"}, "compressor:drums"]}},
+  {"tool": "music_mixer", "args": {"action": "add_bus", "name": "music", "fx": [{"kind": "tape", "preset": "warm"}]}},
+
+  {"tool": "music_channel", "args": {"action": "add", "name": "drums", "instrument": "kit", "output": "drumbus", "volume": -8,
+    "kit": {"kick": "kick", "snare": {"sample": "snare", "gain": -3}, "clap": {"sample": "clap", "gain": -6}, "hat": {"sample": "hat", "gain": -1, "pan": 0.25}, "openhat": {"sample": "openhat", "gain": -3, "pan": 0.25}},
+    "sends": {"verb": -90}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "bass", "instrument": "fm", "preset": "fm_bass", "output": "music", "volume": 0,
+    "fx": [{"kind": "sidechain", "preset": "pump", "source": "drums"}, {"kind": "eq", "hp": 32}]}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "keys", "instrument": "fm", "preset": "epiano", "output": "music", "volume": -3, "params": {"index3": 1.4},
+    "fx": [{"kind": "chorus", "preset": "wide"}, {"kind": "delay", "preset": "dotted", "mix": 0.18}], "sends": {"verb": -12}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "pad", "instrument": "wavetable", "preset": "evolving_pad", "output": "music", "volume": -6,
+    "fx": [{"kind": "eq", "hp": 180}, {"kind": "sidechain", "preset": "subtle", "source": "drums"}], "sends": {"verb": -8}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "lead", "instrument": "wavetable", "preset": "digital_lead", "output": "music", "volume": -4,
+    "fx": [{"kind": "delay", "preset": "eighth", "mix": 0.22, "ping_pong": 1}], "sends": {"verb": -10}}},
+  {"tool": "music_channel", "args": {"action": "add", "name": "fx", "instrument": "kit", "kit": {"C5": "riser", "D5": "impact"}, "params": {"humanize": 0, "velocity": 0}, "volume": -6}},
+
+  {"_": "---- patterns. A minor: Am - F - C - G"},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "chords", "bars": 4, "tracks": {
+    "keys": "[A3 C4 E4 G4]/1@84 | [F3 A3 C4 E4]/1 | [G3 C4 E4 G4]/1 | [G3 B3 D4 F#4]/1",
+    "pad": "[A3 E4 A4]/1@80< | [F3 C4 A4]/1 | [G3 E4 G4]/1 | [G3 D4 B4]/1>"
+  }}},
+  {"tool": "music_pattern", "args": {"action": "copy", "name": "chords", "to": "arp", "channels": ["keys"], "arp": {"mode": "updown", "rate": "1/16", "octaves": 2, "gate": 0.8}, "velocity": 0.9}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "bassline", "bars": 4, "tracks": {
+    "bass": "A1/8 A1 A2 A1 r A1 A2/16 A1 G1/8 | F1/8 F1 F2 F1 r F1 F2/16 F1 E1/8 | C2/8 C2 C3 C2 r C2 C3/16 C2 B1/8 | G1/8 G1 G2 G1 r G1 G2/16 G1 B1/8"
+  }}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "beat", "bars": 2, "tracks": {
+    "drums": {"kick": "x---x---x---x-x-x---x---x---x---", "snare": "----X-------X-------X-------X---", "clap": "----x-------x-------x-------x--x", "hat": "x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-xx", "openhat": "--x-------x-------x-------x-----"}
+  }}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "halfbeat", "bars": 2, "tracks": {
+    "drums": {"kick": "x-------x-------x-------x-----x-", "hat": "E(5,16)"}
+  }}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "fill", "bars": 1, "time_signature": "2/4", "tracks": {
+    "drums": [{"snare": "x-x-xxxx"}, "r/4 clap/4!"]
+  }}},
+  {"tool": "music_pattern", "args": {"action": "transform", "name": "fill", "velocity_ramp": [0.5, 1.2]}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "melody", "bars": 4, "tracks": {
+    "lead": "E5/4.^-2&25 D5/8 C5/4 A4/4 | C5/2&25 A4/4 G4/4 | E5/4. D5/8 C5/4 G5/4&30 | F#5/2.>&30 r/4"
+  }}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "rise", "bars": 2, "tracks": {"fx": "r/2 C5/2 | r/1"}}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "hit", "bars": 1, "tracks": {"fx": "D5/1"}}},
+  {"tool": "music_pattern", "args": {"action": "set", "name": "endchord", "bars": 2, "tracks": {
+    "keys": "[A3 C4 E4 A4]/1@80 ~/1", "pad": "[A3 E4 A4]/1> ~/1", "bass": "A1/1 ~/1", "fx": "D5/1 r/1"
+  }}},
+
+  {"_": "---- song: intro 4 (pad + keys, half-time kick) | groove 4 | 2/4 fill bar | drop 8 with the melody | end 2"},
+  {"tool": "music_song", "args": {"action": "set", "sequence": [
+    "chords+halfbeat",
+    "arp+bassline+beat",
+    "fill",
+    {"patterns": ["arp", "chords", "bassline", "beat", "melody"], "repeat": 2, "channels": ["keys", "pad", "bass", "drums", "lead"]},
+    "endchord"
+  ]}},
+  {"tool": "music_project", "args": {"action": "set", "meter_map": [[9, "2/4"], [10, "4/4"]]}},
+  {"tool": "music_song", "args": {"action": "add", "pattern": "rise", "bar": 7}},
+  {"tool": "music_song", "args": {"action": "add", "pattern": "hit", "bar": 10}},
+
+  {"_": "---- automation: pad opens up, reverb throw on the fill, keys drop back under the melody"},
+  {"tool": "music_automation", "args": {"action": "set", "target": "pad.position", "points": [[1, 0.05], [9, 0.45], [10, 0.25], [18, 0.6]]}},
+  {"tool": "music_automation", "args": {"action": "set", "target": "drums.send.verb", "points": [[1, -90], [8.99, -90], [9, -5], [9.99, -5], [10, -90]]}},
+  {"tool": "music_automation", "args": {"action": "set", "target": "keys.volume", "points": [[1, -2], [9.9, -2], [10, -6], [18, -6], [18.01, -3]]}},
+
+  {"tool": "music_automation", "args": {"action": "set", "target": "music.volume", "points": [[1, -7], [4.99, -7], [5, -2.5], [9.99, -2.5], [10, 0]]}},
+  {"tool": "music_automation", "args": {"action": "set", "target": "drums.volume", "points": [[1, -15], [4.99, -15], [5, -9], [9.99, -9], [10, -8]]}},
+  {"tool": "music_mixer", "args": {"action": "add_fx", "strip": "master", "fx": [{"kind": "eq", "hp": 28, "high_gain": 2.5, "high_freq": 8000}, "compressor:glue", {"kind": "limiter", "gain": 3, "ceiling": -0.8}]}},
+  {"tool": "music_song", "args": {"action": "view"}},
+  {"tool": "music_analyze", "args": {}},
+  {"tool": "music_project", "args": {"action": "save", "path": "out/neon_tide.amusic"}},
+  {"tool": "music_render", "args": {"path": "out/neon_tide.wav", "mp3": true, "image": "out/neon_tide.png"}}
+]

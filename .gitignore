@@ -1,0 +1,25 @@
+# build output
+/target
+
+# renders and scratch work
+/out
+
+# sound libraries are downloaded, not committed (see sounds/CREDITS.md and scripts/fetch_sounds.*)
+/sounds/*
+!/sounds/*.md
+
+# local, machine-specific configuration
+/.mcp.json
+/.claude/settings.local.json
+
+# secrets
+*.key
+*.pem
+*token*.txt
+*_key.txt
+github_personal_key.txt
+.env
+
+__pycache__/
+.DS_Store
+Thumbs.db
