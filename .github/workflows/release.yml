@@ -23,8 +23,8 @@ jobs:
           - { os: windows-latest,   target: x86_64-pc-windows-msvc,    exe: agent-music.exe }
           - { os: ubuntu-latest,    target: x86_64-unknown-linux-gnu,  exe: agent-music }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, exe: agent-music }
-          - { os: macos-latest,     target: aarch64-apple-darwin,      exe: agent-music }
-          - { os: macos-latest,     target: x86_64-apple-darwin,       exe: agent-music }
+          - { os: macos-15-intel,   target: aarch64-apple-darwin,      exe: agent-music }
+          - { os: macos-15-intel,   target: x86_64-apple-darwin,       exe: agent-music }
     defaults:
       run:
         shell: bash
